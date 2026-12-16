@@ -2,6 +2,7 @@
 
 
 test_that("Test that rcatfish_glossary returns proper definitions",{
+  skip_on_cran()
   glossary.hit <-try(rcatfish_glossary())
   if ("try-error"%in%class(glossary.hit)) {
     skip("could not connect to remote database")

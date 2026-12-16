@@ -12,9 +12,10 @@
 #' @export
 
 rcatfish_version<-function(){
-  homeCOF <- readLines('https://researcharchive.calacademy.org/research/ichthyology/catalog/fishcatmain.asp',warn = FALSE)
-  versionLine <- grep("version of",homeCOF)
-  cof_version <- rvest::html_text(xml2::read_html(homeCOF[versionLine]))
-  cof_version <- strsplit(cof_version," - |  ")[[1]][2]
-  return(cof_version)
+  homeCOF <- readLines('https://researcharchive.calacademy.org/research/ichthyology/catalog/fishcatmain.asp',warn = FALSE)#read site page
+  versionLine <- grep("version of",homeCOF)#find version line on site
+  cof_version <- rvest::html_text(xml2::read_html(homeCOF[versionLine]))#Strip Tags
+  cof_version <- strsplit(cof_version," - |  ")[[1]][2]#Strip out CofF
+  Sys.sleep(2.01)#Sleep, per CofF rules.
+  return(cof_version)#return current version
 }

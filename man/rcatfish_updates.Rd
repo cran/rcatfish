@@ -48,6 +48,9 @@ This function is used to access the Eschmeyer's Catalog of Fishes Summary of Cha
 }
 \details{
 This function displays the information on the "Changes and Additions" tab of Eschmeyer's Catalog of Fishes. The catalog updates this information monthly with changes to the catalog, new genus information, and new species information. Each updates removes the last month's information, so data obtained through this function is only representative of the changes and additions made since the previous update.
+
+Please use rcatfish responsibly. If you use rcatfish or your own script, send no more than one request every two seconds, and run only one copy of the script at a time. Do not use a VPN, iCloud Private Relay or a rented server (for example Amazon, Google or Microsoft cloud) to reach the Catalog.
+They block those addresses as a group and cannot unblock them. If you are blocked, write to the Eschmeyer's Catalog of Fishes team with the address shown on the page that says you are blocked. We, the rcatfish team, are not affiliated with the Catalog of Fishes team, and cannot help unblock you.
 }
 \examples{
 \dontshow{if (interactive()) withAutoprint(\{ # examplesIf}

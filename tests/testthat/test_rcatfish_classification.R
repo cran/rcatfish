@@ -2,6 +2,7 @@
 
 
 test_that("Test that rcatfish_classification returns proper groupings",{
+  skip_on_cran()
   classification.hit <-try(rcatfish_classification())
   if ("try-error"%in%class(classification.hit)) {
     skip("could not connect to remote database")

@@ -75,7 +75,12 @@ library(rcatfish)
 ```
 Upon loading, you will see a message showing you the version of the Catalog of Fishes as well as how to properly cite the Catalog of Fishes and this R package. In the event you need to get the version of the Catalog of Fishes at any point, you can use the function `rcatfish_version()` which has no arguments to return the date of the version of the Catalog of Fishes being accessed.
 
-## 3.1: Basic data necessary to run rcatfish
+## 3.1: Responsible Use of rcatfish
+
+`rcatfish` connects to the California Academy of Sciences server that hosts Eschmeyer's Catalog of Fishes. To not overload the server, users must send no more than one request every two seconds, and run only one copy of the script at a time, or else they risk being blocked from the servers. Do not use a VPN, iCloud Private Relay or a rented server (for example Amazon, Google or Microsoft cloud) to reach the Catalog of Fishes via the package. The California Academy of Sciences blocks those addresses as a group and cannot unblock them. If you are blocked, write to the Catalog of Fishes team with the address shown on the page that says you are blocked. *We are not affiliated with the Catalog of Fishes and cannot help you if you get blocked*.
+
+
+## 3.2: Basic data necessary to run rcatfish
 
 To use the majority of functions in `rcatfish` you will need the following data as inputs. First, for all functions which search the catalog, a `query` is required. This is can be either a single search term or a vector of terms to be searched in series, the content of which will be dependent on the particular search function being used (e.g. when searching for references, `query` may be a catalog reference number).
 
@@ -83,7 +88,7 @@ Aside from a `query`, several functions require a `type` as well. This is used t
 
 All other parameters used in this package are optional and unique to each individual function. Several of these will be discussed below, but each function's options can be seen by running `?function_name` or `help(function_name)`.
 
-## 3.2: Using rcatfish to Search for Species and Genera in Eschmeyer's Catalog of Fishes (`rcatfish_search`)
+## 3.3: Using rcatfish to Search for Species and Genera in Eschmeyer's Catalog of Fishes (`rcatfish_search`)
   
 To search the Catalog of Fishes's taxonomic records, the function `rcatfish_search` should be used. This function is equivalent to using the "Search Eschmeyer's Catalog" tab on the catalog's website. While it has several parameters with default arguments, only `query` and `type` must be specified. 
 
@@ -95,7 +100,7 @@ View(rhinco_species)
 ```
 When viewing the created object `rhinco_species` above, you should see a large dataframe containing species results of that family.
 
-### 3.2.1 The `type` Parameter in `rcatfish_search`
+### 3.3.1 The `type` Parameter in `rcatfish_search`
 The `type` parameter allows you to specify what type of results you want returned and is the equivalent of changing the radio button on the "Search Eschmeyer's Catalog" tab between "Genera" and "Species" (the "References" option is available using the `rcatfish_references` function which will be discussed later). It has two acceptable inputs, either "Species" or "Genus". This parameter is not vectorizable, so any searches should either all be by genus or all be by species. There is no default option, so it must always be explicitly assigned a value during function calls. To see an example of the difference between the two options:
 ```
 # Search Rhincodontidae by Species
@@ -108,7 +113,7 @@ View(by_genus)
 ```
 When viewing the outputs from above, you will notice that despite each search containing the same query, the results differ. Please always ensure you have the correct value assigned when searching the catalog.
 
-### 3.2.2 The `query`, `phrase`,  `unavailable`, and `resolve` Parameters in `rcatfish_search`
+### 3.3.2 The `query`, `phrase`,  `unavailable`, and `resolve` Parameters in `rcatfish_search`
 The `query` parameter represents the keyword(s) to search for in the catalog. These can be any text found in the catalog's entries, including species names, genera, family and subfamily names, author names, type specimen information, and more. This argument is vectorizable, meaning multiple different queries can be passed in one function call. By default there will be a 10-second wait between each query, as the Catalog of Fishes requests at least this much time between requests. As an example:
 
 ```
@@ -155,7 +160,7 @@ View(yes_unavailable)
 ```
 
 
-### 3.2.3 The `common.name` Parameter in `rcatfish_search`
+### 3.3.3 The `common.name` Parameter in `rcatfish_search`
 Currently, Eschmeyer's Catalog of Fishes does not include the common names of species. `rcatfish` does, however, have the capability of searching for species by common name by utilizing the `rfishbase` package. To do this, you can utilize the `common.name` parameter in `rcatfish_search`. Please not that searching by common names can only be performed on a species level, not by genus.
 
 By default this parameter is set to `FALSE`. When explicitly changed to `TRUE`, the function will first match the `query` input of common names to any associated scientific names currently found in FishBase. Note that while it is still vectorizable in this format, you can not combine common names with other search terms (e.g. you can search for `query = c("Humphead Wrasse", "Channel Catfish")` but searching for `query = c("Humphead Wrasse", "Lophius piscatorius")` may return unexpected results). This parameter will return a list containing the normal `rcatfish_search` result dataframe and a second dataframe showing the common names provided and the taxonomic names that they were matched to. As an example:
@@ -170,7 +175,7 @@ View(common_name_result[[2]]) # The second dataframe in the list, the common nam
 You can search using common names from other languages if you so desire by setting the `language` parameter. By default it is set to "English".
 
 
-### 3.2.4 The `taxon.history` Parameter in `rcatfish_search`
+### 3.3.4 The `taxon.history` Parameter in `rcatfish_search`
 Each entry in Eschmeyer's Catalog of Fishes also contains a complete history of that entry's taxonomic status. By default, this is not captured with `rcatfish_search`, although it can be obtained by setting the `taxon.history` parameter to `TRUE`. When this is done, an additional dataframe is returned containing each result's original status, current status, and every change to its status made in between. This search can be performed both by species and by genus. Please note that, particularly for queries with a large number of changes in their history, searching with `taxon.history = TRUE` may take considerably longer than a typical search. As an example of what this may look like:
 
 ```
@@ -182,14 +187,14 @@ View(taxon_history_result[[1]]) # The first dataframe in the list, the normal rc
 View(taxon_history_result[[2]]) # The second dataframe in the list, the taxonomic histories of the results
 ```
 
-### 3.2.5 Other Parameters in `rcatfish_search`
+### 3.3.5 Other Parameters in `rcatfish_search`
 Several other parameters exist in the `rcatfish_search` function to modify minor aspects of the search function.
 
 The `verbose` parameter toggles on and off the message displayed to the user when running a search (e.g. "Now on query 1 of 100"). By default it is set to `TRUE`. Messages can be disabled by changing it to `FALSE`.
 
 The `sleep.time` query sets the length of time that the search function will wait between requests to the Catalog of Fishes's server when performing a search of multiple terms. This is set to 10 seconds as requested by the catalog. **This parameter should not be modified. Changing this value may result in blacklisting by the catalog.**
 
-## 3.3: Using rcatfish to Search for References in Eschmeyer's Catalog of Fishes (`rcatfish_references`)
+## 3.4: Using rcatfish to Search for References in Eschmeyer's Catalog of Fishes (`rcatfish_references`)
 
 To search through references in Eschmeyer's Catalog of Fishes, the function `rcatfish_references` should be used. This function is equivalent to using the "Search Eschmeyer's Catalog" tab on the catalog's website and selecting the "References" radio button. It has the parameters `query` and `type`, both of which must be specified. 
 
@@ -213,7 +218,7 @@ search_result <- rcatfish_search(query = "Cichla cataractae", type = "Species")
 references <- rcatfish_references(query = search_result$DescriptionRef, type = "RefNo")
 ```
 
-## 3.4: Using rcatfish to See Recent Catalog Updates
+## 3.5: Using rcatfish to See Recent Catalog Updates
 
 Eschmeyer's Catalog of Fishes receives monthly updates. These updates include changes to the taxonomic status of genera and species, changes related to authorship, and the addition of newly described taxa. Users cans see these updates by using the `rcatfish_updates` function. By default, this function takes no arguments, and will return all changes provided by the most recent update. However, users can specify if they want to return the catalog taxonomic changes, authorship changes, added genera, and added.species with simple `TRUE` or `FALSE`. For example, if we wanted to obtain all the changes in a version of the catalog, we can do either of the following:
   
@@ -230,7 +235,7 @@ updates
 ```
 We can see when running the above code that a list is returned of changes made in the newest edition of the catalog (which is updated once a month). This list will be of a variable length depending on which elements the user asked to return. Other elements of the returned list () are `Changes`, `AuthorshipChanges`, `AddedGenera`, and `AddedSpecies`, which contain the taxonomic changes, authorship changes, newly added genera to the catalog, and added species to the catalog respectively.
   
-## 3.5: Using rcatfish to Obtain the Number of Species and Genera Described Per Taxonomic Entity
+## 3.6: Using rcatfish to Obtain the Number of Species and Genera Described Per Taxonomic Entity
 
 Eschmeyer's Catalog of Fishes provides information on the number of species and genera described per family and subfamily via a table on the following linked page (https://researcharchive.calacademy.org/research/ichthyology/catalog/SpeciesByFamily.asp). rcatfish provides access to this page as well as the ability to return species totals for higher taxonomic entities than just family and subfamily, such as orders and classes using the rcatfish_species_by function. This function simply takes a query that is a subfamily, family, class, or order that the user wishes to obtain data for. For example, if we want to return information for the family Cichlidae we can easily do so using the following:
 
@@ -247,7 +252,7 @@ rcatfish_species_by("Cichliformes")
 We can see that this has provided not just the number of genera and species in each family within the Cichliformes, but has also returned the total for the entire order, which is not reported on the Catalog of Fishes.
 
 
-## 3.6: Browsing the Eschmeyer's Catalog of Fishes Classification
+## 3.7: Browsing the Eschmeyer's Catalog of Fishes Classification
   
 Eschmeyer's Catalog of Fishes provides a hierarchical classification of fishes organized by Class, Order, Suborder, Family, and Subfamily (https://www.calacademy.org/scientists/catalog-of-fishes-classification/). The `rcatfish` function `rcatfish_classification` provides access to this table. This function lacks arguments and can be simply called as followed.
 
@@ -260,7 +265,7 @@ fish_classification
 The function returns a data frame that progresses from left to right from most to least inclusive. In addition to providing the hierarchy for Class, Order, Suborder, Family, and Subfamily, the authorship of these taxonomic entities as well as their common name is returned.
 
 
-## 3.7: Accessing Eschmeyer's Catalog of Fishes Glossary
+## 3.8: Accessing Eschmeyer's Catalog of Fishes Glossary
 
   
 ```
@@ -269,7 +274,7 @@ glossary <- rcatfish_glossary()
 ```
 We can see that the `glossary` object made in the line of code above creates a data frame containing technical terms used in the catalog along with their definitions and applicable sub-terms.
 
-## 3.8: Using rcatfish to Obtain Information on the Journals Cited in the Catalog of Fishes
+## 3.9: Using rcatfish to Obtain Information on the Journals Cited in the Catalog of Fishes
 
 Besides just citations for references used in the The Catalog of Fishes, the Catalog of Fishes also provides various information on the journals used for references (https://researcharchive.calacademy.org/research/ichthyology/catalog/journals.asp). For example, the Catalog of Fishes provides information for ISSN numbers, publishers, and comments, such as name changes for journals. Information on the journals can be accessed in rcatfish using the rcatfish_journals function. This function simply takes the argument query which is a string to search for as well as if the argument phrase which is if the query should be passed in quotes while searching as a phrase. For example, to search for journals that are related to Texas, we can do the following:
 
@@ -290,7 +295,7 @@ We can successfully search for this query by invoking phrase = TRUE in the argum
 rcatfish_journals("Journal of Zoology", phrase = TRUE)
 ```
 
-## 3.9: Using rcatfish to Search the Eschmeyer's Catalog of Fishes Guide to Fish Collection
+## 3.10: Using rcatfish to Search the Eschmeyer's Catalog of Fishes Guide to Fish Collection
 
 Eschmeyer's Catalog of Fishes provides information, such as collection abbreviations, locality, previous names, and online access for museum collections with fish holdings (https://researcharchive.calacademy.org/research/ichthyology/catalog/collections.asp). This information can be accessed through rcatfish via the rcatfish_collections function. rcatfish_collections allows users to search for collections by abbreviation, country, or query term. For example, if we knew the museum abbreviation we wanted to search for, such as the UMMZ for the University of Michigan Museum of Zoology, we could do the following by simply providing UMMZ to the abbreviation argument:
 

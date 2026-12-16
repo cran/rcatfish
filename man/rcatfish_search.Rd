@@ -29,7 +29,7 @@ Note that only one of these options can be chosen.}
 
 \item{resolve}{Logical. If a match for the query isn't found, should an attempt be made to resolve the name using taxize?}
 
-\item{sleep.time}{Numeric. Time in seconds to sleep between query calls to the California Academy of Sciences page. This is set by default to 10 seconds, which is in their robots.txt. Adjust at your own risk.}
+\item{sleep.time}{Numeric. Time in seconds to sleep between query calls to the California Academy of Sciences page. This is set by default to 10 seconds. It must be set to 2 or more than seconds, or you will be banned from the California Academy of Sciences servers.}
 
 \item{phrase}{Logical. Should query be passed as a quoted phrase (e.g. "Synonym of Cyprinus carpio"). Default is FALSE.}
 
@@ -95,6 +95,9 @@ or the database will not return any information. While this remains true using t
 When resolve = TRUE, rcatfish_search will use the Global Names Verifier (GNverifier) in an attempt to resolve the name, which will then be passed to downstream function calls.
 This is meant to be useful, but we recommend using this option be cautious about what the GNverifier returns. A message will print to the screen notifying you what
 name the GNverifier resolved to be the best match and will be used, though we strongly recommend users check the resolved name does not deviate from their expectations (i.e. a homonym or similar name for a different group is not returned).
+
+Please use rcatfish responsibly. Note that sleep time in the function is set to comply with the California Academy of Sciences, who hosts Eschmeyer's Catalog of Fishes server policy to not overload their server. If you use rcatfish or your own script, send no more than one request every two seconds, and run only one copy of the script at a time. Do not use a VPN, iCloud Private Relay or a rented server (for example Amazon, Google or Microsoft cloud) to reach the Catalog.
+They block those addresses as a group and cannot unblock them. If you are blocked, write to the Eschmeyer's Catalog of Fishes team with the address shown on the page that says you are blocked. We, the rcatfish team, are not affiliated with the Catalog of Fishes team, and cannot help unblock you.
 }
 \examples{
 \dontshow{if (interactive()) withAutoprint(\{ # examplesIf}
@@ -110,7 +113,7 @@ detected as being active. Please see the vignette on how to configure curl with 
 function to work. You can access the vignette with the following: vignette('rcatfish').")
 }else{
 my.search <- rcatfish_search(type = "Species", query = "Abactochromis", 
-  taxon.history = FALSE, resolve = FALSE, sleep.time = 0)
+  taxon.history = FALSE, resolve = FALSE, sleep.time = 2)
 }
 
 #Search for the genera Astatheros and Gasteropelecidae

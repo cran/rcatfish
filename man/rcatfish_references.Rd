@@ -12,7 +12,7 @@ rcatfish_references(query, type, sleep.time = 10, verbose = TRUE)
 \item{type}{Either "RefNo" if searching for a reference number or "keyword" if searching by keywords
 reference numbers.}
 
-\item{sleep.time}{Numeric. Time in seconds to sleep between query calls to the California Academy of Sciences page. This is set by default to 10 seconds, which is in their robots.txt. Adjust at your own risk.}
+\item{sleep.time}{Numeric. Time in seconds to sleep between query calls to the California Academy of Sciences page. This is set by default to 10 seconds. It must be set to 2 or more than seconds, or you will be banned from the California Academy of Sciences servers.}
 
 \item{verbose}{Logical. Should query progress be messaged to the screen? Default is TRUE.}
 }
@@ -25,6 +25,9 @@ Search for references in the Catalog of Fishes by keyword or reference number.
 \details{
 This function searches Catalog of Fishes references. Users can supply either a keyword
 (i.e. cichlidae, revision, etc.) or a reference number to retrieve reference information.
+
+Please use rcatfish responsibly. Note that sleep time in the function is set to comply with the California Academy of Sciences, who hosts Eschmeyer's Catalog of Fishes server policy to not overload their server. If you use rcatfish or your own script, send no more than one request every two seconds, and run only one copy of the script at a time. Do not use a VPN, iCloud Private Relay or a rented server (for example Amazon, Google or Microsoft cloud) to reach the Catalog.
+They block those addresses as a group and cannot unblock them. If you are blocked, write to the Eschmeyer's Catalog of Fishes team with the address shown on the page that says you are blocked. We, the rcatfish team, are not affiliated with the Catalog of Fishes team, and cannot help unblock you.
 }
 \examples{
 \dontshow{if (interactive()) withAutoprint(\{ # examplesIf}

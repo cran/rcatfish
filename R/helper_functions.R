@@ -385,8 +385,8 @@ Resolve_Names <- function(NameInput){
   #Convert to machine readable
   VerifyNames.Res <- jsonlite::fromJSON(rawToChar(VerifyNames$content))
   if(!VerifyNames.Res$names$matchType=="NoMatch"){#if result is anything other than no match, proceed
-    if(VerifyNames.Res$names$cardinality == VerifyNames.Res$names$bestResult$matchedCardinality){#Check cardinality match
-      return(VerifyNames.Res$names$bestResult$matchedCanonicalFull)
+    if(VerifyNames.Res$names$cardinality == VerifyNames.Res$names$bestResult$currentCardinality){#Check cardinality match
+      return(VerifyNames.Res$names$bestResult$currentCanonicalFull)
     }else{
       message(paste0("Unable to resolve query ", NameInput))
     }
@@ -596,6 +596,10 @@ GetSci <- function(query = query, language = language){
 ## Search Catalog to Retrieve local.result 
 ######################################################################################################################################
 catalog_search <- function(query, type, unavailable = FALSE, resolve = FALSE, phrase = FALSE) {
+  
+  #####MAKE USER AGENT#####
+  rcatfish_user <- Get_User_Agent()
+  
   ##### Add Headers for httr POST Requests #####
   headers = c(
     `Content-Type` = "application/x-www-form-urlencoded"
@@ -609,7 +613,7 @@ catalog_search <- function(query, type, unavailable = FALSE, resolve = FALSE, ph
     `Submit` = "Search",
     `unavailable` = ifelse(unavailable == F, "Off", "On")
   )
-  result <- httr::POST(url = "https://researcharchive.calacademy.org/research/ichthyology/catalog/fishcatmain.asp", httr::add_headers(.headers=headers), body = FormData, encode = "form", config = httr::config(ssl_verifypeer = FALSE))
+  result <- httr::POST(url = "https://researcharchive.calacademy.org/research/ichthyology/catalog/fishcatmain.asp", httr::add_headers(.headers=headers), body = FormData, encode = "form", config = c(httr::user_agent(rcatfish_user), httr::config(ssl_verifypeer = FALSE)))
   
   ##### Parse Result Into Usable Format #####
   result.rv <- xml2::read_html(result) # Parse results into html
@@ -628,7 +632,8 @@ catalog_search <- function(query, type, unavailable = FALSE, resolve = FALSE, ph
         `Submit` = "Search",
         `unavailable` = ifelse(unavailable == F, "Off", "On")
       )
-      result <- httr::POST(url = "https://researcharchive.calacademy.org/research/ichthyology/catalog/fishcatmain.asp", httr::add_headers(.headers=headers), body = FormData, encode = "form", config = httr::config(ssl_verifypeer = FALSE))
+      Sys.sleep(2.01)#sleep before subsequent call
+      result <- httr::POST(url = "https://researcharchive.calacademy.org/research/ichthyology/catalog/fishcatmain.asp", httr::add_headers(.headers=headers), body = FormData, encode = "form", config = c(httr::user_agent(rcatfish_user), httr::config(ssl_verifypeer = FALSE)))
       result.rv <- xml2::read_html(result)#parse results
       local.result <- as.character(rvest::html_elements(result.rv, '.result')[-1])#Strip out header
       local.result <- local.result[!grepl('<p class=\"result\">\r\n</p>\n', local.result)]    #Strip out returns and form into list 
@@ -723,4 +728,13 @@ tax_hist_changes <- function(changes) {
   tbl_tempRef <- tbl_tempRef[order(tbl_tempRef$ref.order),]
   
   return(list(tbl_tempRef$nom.ref, tbl_tempRef$nom.ref.no))
+}
+
+
+######################################################################################################################################
+## Create User Agent Info
+######################################################################################################################################
+#Generate a user agent for the package so it is clear it is rcatfish and the user version of the package
+Get_User_Agent <- function(){
+  return(sprintf("rcatfish/%s (+https://CRAN.R-project.org/package=rcatfish)",utils::packageVersion("rcatfish")))
 }

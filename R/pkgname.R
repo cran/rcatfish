@@ -8,7 +8,7 @@
 #' 
 #' Title: Provides access to California Academy of Sciences Eschmeyer's Catalog of Fishes Database in R
 #' 
-#' Version: 1.0
+#' Version: 1.0.6
 #' 
 #' 
 #' License: GPL (>= 2)

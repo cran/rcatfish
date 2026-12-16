@@ -9,6 +9,10 @@
 #' @param added.genera Logical. Should the function return genera added to the catalog? Default is TRUE.
 #' @param added.species Logical. Should the function return species added to the catalog? Default is TRUE.
 #' @details This function displays the information on the "Changes and Additions" tab of Eschmeyer's Catalog of Fishes. The catalog updates this information monthly with changes to the catalog, new genus information, and new species information. Each updates removes the last month's information, so data obtained through this function is only representative of the changes and additions made since the previous update.
+#' 
+#' Please use rcatfish responsibly. If you use rcatfish or your own script, send no more than one request every two seconds, and run only one copy of the script at a time. Do not use a VPN, iCloud Private Relay or a rented server (for example Amazon, Google or Microsoft cloud) to reach the Catalog.
+#' They block those addresses as a group and cannot unblock them. If you are blocked, write to the Eschmeyer's Catalog of Fishes team with the address shown on the page that says you are blocked. We, the rcatfish team, are not affiliated with the Catalog of Fishes team, and cannot help unblock you.
+#' 
 #' @return A named list. Names include UpdateDate, Changes, AuthorshipChanges, AddedGenera, and AddedSpecies. UpdateDate will always be returned and is a character string of the date the catalog was updated. Changes, AddedGenera, and AddedSpecies summarize changes to the catalog, changes to authorship information, genera added to the catalog, and species added to the catalog respectively. The elements returned are based on which parameters are set to TRUE. An itemized list describing the contents in the columns of the data returned is described below.
 #' \itemize{
 #'   \item Original.Taxon - Character. The original taxonomic name in the database.
@@ -42,7 +46,7 @@
 #' @import stringr
 
 rcatfish_updates <- function(changes = TRUE, author.changes = TRUE, spell.changes = TRUE, added.genera = TRUE, added.species = TRUE) {
-  
+  Sys.sleep(2.01)#sleep for safety
   # returns an error if parameters are not type 'logical'
   # if(!is.logical(c(changes, author.changes, spell.changes, added.genera, added.species))){
   #   stop("'changes', 'author.changes', 'added.genera', and 'added.species' must be provided as logical values")
@@ -56,6 +60,7 @@ rcatfish_updates <- function(changes = TRUE, author.changes = TRUE, spell.change
   
   ########################### Accessing Catalog HTML ###########################
   tryCatch(expr = {url <- "https://researcharchive.calacademy.org/research/ichthyology/catalog/ChangeSummary.asp" # Link to page in catalog of fish
+  
   page.html <- xml2::read_html(url) # Read in html from link
   
   
@@ -73,12 +78,33 @@ rcatfish_updates <- function(changes = TRUE, author.changes = TRUE, spell.change
   
   ######################## Retrieve Changes and Authorship Updates to Catalog #########################         
   page.tbls <- rvest::html_table(page.html) # Scrape data from site tables
-  changesData <- as.data.frame(page.tbls[4]) # Convert table of changes (always fourth table from site) to dataframe for output
-  changesAuthor <- as.data.frame(page.tbls[5]) # Convert table of authorship changes (always fifth table from site) to dataframe for output
-  changesSpelling <- as.data.frame(page.tbls[6]) # Convert table of authorship changes (always fifth table from site) to dataframe for output
   
-  if (length(changesAuthor) == 0) {author.changes <- FALSE} # If there are no authorship changes, do not return author data
-  if (length(changesSpelling) == 0) {spell.changes <- FALSE} # If there are no authorship changes, do not return author data
+  #Look for proper table in data using lapply. If not found, set return of data to FALSE as not in release.
+  expected_changes <- c("Original Taxon", "Was", "Previous Taxon", "Now", "Current Taxon")
+  expected_Author <- c("Taxon","Previous Author","Current Author")
+  expected_Spelling <- c("Was Spelled","Now Spelled")
+  
+  FoundChanges <- sapply(page.tbls, function(page.tbls) all(expected_changes %in% names(page.tbls)))
+  FoundAuthor <- sapply(page.tbls, function(page.tbls) all(expected_Author %in% names(page.tbls)))
+  FoundSpelling <- sapply(page.tbls, function(page.tbls) all(expected_Spelling %in% names(page.tbls)))
+  
+  if(length(which(FoundChanges))== 1){
+    changesData <- as.data.frame(page.tbls[which(FoundChanges)])
+  }else{
+    changes <- FALSE
+  }
+  
+  if(length(which(FoundAuthor))== 1){
+    changesAuthor <- as.data.frame(page.tbls[which(FoundAuthor)])
+  }else{
+    author.changes <- FALSE
+  }
+  
+  if(length(which(FoundSpelling))== 1){
+    changesSpelling <- as.data.frame(page.tbls[which(FoundSpelling)])
+  }else{
+    spell.changes <- FALSE
+  }
   
   table.html <- rvest::html_elements(page.html, 'table') # Get the raw html of all tables on the page
   updates.html <- table.html[4] # Pull the raw html of specifically the changes table
@@ -141,7 +167,7 @@ rcatfish_updates <- function(changes = TRUE, author.changes = TRUE, spell.change
     
     newGenera <- cbind.data.frame(name, author, year)
   } else { # If there are added genera, fill matrix with proper data
-    frmt.gen.data <- str_replace_all(string = frmt.gen.data, pattern = '\\\r', replacement = '') # Remove carriage return characters at start of genera (this is specific to genus table)
+    frmt.gen.data <- str_replace_all(string = frmt.gen.data, pattern = '\\\r\\s?', replacement = '') # Remove carriage return characters at start of genera (this is specific to genus table)
     
     name <- trimws(stringr::str_extract(pattern = '^[A-Z][a-z]* ', string = frmt.gen.data))
     
@@ -165,7 +191,7 @@ rcatfish_updates <- function(changes = TRUE, author.changes = TRUE, spell.change
     
     newSpecies <- cbind.data.frame(name, author, as.numeric(year), region)
   } else { # If there are added species, fill matrix with proper data
-    frmt.spec.data <- str_replace_all(string = frmt.spec.data, pattern = '\\\r', replacement = '') # Remove carriage return characters at start of genera (this is specific to genus table)
+    frmt.spec.data <- str_replace_all(string = frmt.spec.data, pattern = '\\\r\\s?', replacement = '') # Remove carriage return characters at start of genera (this is specific to genus table)
     
     name <- name <- trimws(stringr::str_extract(pattern = '^[A-Z][a-z]* [a-z]* [a-z]*|^[A-Z][a-z]* \\([A-Z][a-z]*\\)* [a-z]*', string = frmt.spec.data))
     
@@ -221,6 +247,7 @@ rcatfish_updates <- function(changes = TRUE, author.changes = TRUE, spell.change
     names(outputList) <- OutputNames
     
   }
+  Sys.sleep(2.01)#sleep for safety
   
   return(outputList) # Return output list
   }, error = function(cond) { # Error handling

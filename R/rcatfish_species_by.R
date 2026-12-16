@@ -23,6 +23,10 @@
 #' 
 #' Given the function reads in the page containing the table, for speed, it is highly recommended that if a user wishes to obtain
 #' information on numerous orders, families, or subfamilies that they pass them in as a single query. To do this, see the last example.
+#' 
+#' Please use rcatfish responsibly. If you use rcatfish or your own script, send no more than one request every two seconds, and run only one copy of the script at a time. Do not use a VPN, iCloud Private Relay or a rented server (for example Amazon, Google or Microsoft cloud) to reach the Catalog.
+#' They block those addresses as a group and cannot unblock them. If you are blocked, write to the Eschmeyer's Catalog of Fishes team with the address shown on the page that says you are blocked. We, the rcatfish team, are not affiliated with the Catalog of Fishes team, and cannot help unblock you.
+#'
 #' @author Samuel R. Borstein
 #' @references 
 #' Fricke, R., Eschmeyer, W.N. & Fong J.D. (Year Accessed). Eschmeyer’s Catalog of Fishes: Species by family/subfamily in the Catalog of Fishes. https://researcharchive.calacademy.org/research/ichthyology/catalog/SpeciesByFamily.asp.
@@ -38,6 +42,7 @@
 #' @export
 
 rcatfish_species_by <- function(query, verbose = TRUE) {
+  Sys.sleep(2.01)#sleep per CofF policy
   rcatfish_taxa <- GetTaxonTable()
   TaxaSummary <- list()
   for (query.index in seq_along(query)){
@@ -87,7 +92,8 @@ rcatfish_species_by <- function(query, verbose = TRUE) {
         names(TaxaSummary)[query.index] <- query[query.index]
       }
     }
-    }
+  }
+  Sys.sleep(2.01)#sleep per CofF policy
   return(TaxaSummary)
 }
 

@@ -2,6 +2,7 @@
 
 
 test_that("#Test the version of the catalog can be retrieved and parsed",{
+  skip_on_cran()
   GetVersion <-try(rcatfish_version())
     if ("try-error"%in%class(GetVersion)) {
       skip("could not connect to remote database")

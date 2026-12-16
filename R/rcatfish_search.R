@@ -6,7 +6,7 @@
 #' @param unavailable Logical. Should the query be run with unavailable names include? Default is FALSE.
 #' @param taxon.history Should a detailed history of taxonomic changes per taxa be returned (i.e. synonymization, raised to validity, authority, etc.). Default is FALSE.
 #' @param resolve Logical. If a match for the query isn't found, should an attempt be made to resolve the name using taxize?
-#' @param sleep.time Numeric. Time in seconds to sleep between query calls to the California Academy of Sciences page. This is set by default to 10 seconds, which is in their robots.txt. Adjust at your own risk.
+#' @param sleep.time Numeric. Time in seconds to sleep between query calls to the California Academy of Sciences page. This is set by default to 10 seconds. It must be set to 2 or more than seconds, or you will be banned from the California Academy of Sciences servers.
 #' @param phrase Logical. Should query be passed as a quoted phrase (e.g. "Synonym of Cyprinus carpio"). Default is FALSE.
 #' @param verbose Logical. Should query progress be messaged to the screen? Default is TRUE.
 #' @param common.name Is the query a common name? Common names will be converted to scientific names for searching through rfishbase. Note, you can not mix common and scientific names as a query. This likely will only work for species searches. Default is FALSE.
@@ -22,6 +22,10 @@
 #' When resolve = TRUE, rcatfish_search will use the Global Names Verifier (GNverifier) in an attempt to resolve the name, which will then be passed to downstream function calls.
 #' This is meant to be useful, but we recommend using this option be cautious about what the GNverifier returns. A message will print to the screen notifying you what 
 #' name the GNverifier resolved to be the best match and will be used, though we strongly recommend users check the resolved name does not deviate from their expectations (i.e. a homonym or similar name for a different group is not returned).
+#' 
+#' Please use rcatfish responsibly. Note that sleep time in the function is set to comply with the California Academy of Sciences, who hosts Eschmeyer's Catalog of Fishes server policy to not overload their server. If you use rcatfish or your own script, send no more than one request every two seconds, and run only one copy of the script at a time. Do not use a VPN, iCloud Private Relay or a rented server (for example Amazon, Google or Microsoft cloud) to reach the Catalog.
+#' They block those addresses as a group and cannot unblock them. If you are blocked, write to the Eschmeyer's Catalog of Fishes team with the address shown on the page that says you are blocked. We, the rcatfish team, are not affiliated with the Catalog of Fishes team, and cannot help unblock you.
+#' 
 #' @return Data frames. If taxon.history = TRUE, a list of two data frames. In this case, the first data frame TaxonSummary contains information on the description and current
 #' status of the taxa in the query, references to descriptions, and information on the type locality, types, family/subfamily, distribution, and habitat for species and type species
 #' gender, status, and authorities for genera searches. The second data frame, TaxonHistory contains detailed information on the taxonomic history 
@@ -74,7 +78,7 @@
 #' function to work. You can access the vignette with the following: vignette('rcatfish').")
 #' }else{
 #' my.search <- rcatfish_search(type = "Species", query = "Abactochromis", 
-#'   taxon.history = FALSE, resolve = FALSE, sleep.time = 0)
+#'   taxon.history = FALSE, resolve = FALSE, sleep.time = 2)
 #' }
 #' 
 #' #Search for the genera Astatheros and Gasteropelecidae
@@ -158,7 +162,12 @@ rcatfish_search_species <- function(query, unavailable = FALSE, taxon.history = 
     }
   }
   
-  sleep.time <- ifelse(length(query)>1, sleep.time, 0) # Set sleep time for queries longer than 1
+  #CHECK SLEEP SETTINGS
+  if(sleep.time < 2){
+    message(paste0("Sleep time specified as ", sleep.time, " but must be greater than 2. Forcing it to 2."))
+    sleep.time <- 2.01#force sleep time to 2 if it is not.
+  }
+  #sleep.time <- ifelse(length(query)>1, sleep.time, 0) # Set sleep time for queries longer than 1
   
   #Make Tables to store results
   tax_sum_columns <- c("Query",	"NominalTaxa",	"Author",	"DescriptionRef", "RefPage", "DescriptionYear", "Status", "CurrentNomenclature", "CurrentAuthority",	"Holotype",	"Paratype",	"Lectotype",	"Paralectotype",	"Neotype",	"Syntype", "NoTypes", "TypeLocality",	"Family","Subfamily",	"Distribution", "Fresh","Brackish", "Marine", "IUCNYear", "IUCNStatus", "NomenclatureNotes", "Infrasubspecific", "Miscellaneous", "ResultCode")
@@ -175,9 +184,9 @@ rcatfish_search_species <- function(query, unavailable = FALSE, taxon.history = 
     if (verbose == TRUE) {
       message(paste0("Now on query ",TaxonIndex, " of ", length(query), " ",query[TaxonIndex]))
     }
-    
+    Sys.sleep(sleep.time)#sleep between calls per CofF policy
     local.result  <- catalog_search(query[TaxonIndex], type = "Species", unavailable, resolve, phrase)
-    ptime_Start <- Sys.time()
+    # ptime_Start <- Sys.time()
     if (length(local.result) > 0) {
       
       current.query.dat <- data.frame(matrix(nrow = length(local.result),ncol = length(tax_sum_columns)),stringsAsFactors = FALSE)#Set up data storage
@@ -295,10 +304,10 @@ rcatfish_search_species <- function(query, unavailable = FALSE, taxon.history = 
     } else if (length(local.result) == 0) {
       warning(paste0("No results found for supplied taxon ",query[TaxonIndex]))#Warn users if query is not found
     }
-    ptime_End <- Sys.time()
-    ptime_Total <- ptime_End - ptime_Start
-    sleep.time <- ifelse(ptime_Total < 10, 10-ptime_Total, 0) #Adjust sleep time between server calls based processing time
-    if (TaxonIndex != length(query)) {Sys.sleep(sleep.time)} #System sleep between calls
+    # ptime_End <- Sys.time()
+    # ptime_Total <- ptime_End - ptime_Start
+    # sleep.time <- ifelse(ptime_Total < 10, 10-ptime_Total, 0) #Adjust sleep time between server calls based processing time
+    # if (TaxonIndex != length(query)) {Sys.sleep(sleep.time)} #System sleep between calls
   }
   
   if (taxon.history == TRUE) {
@@ -340,7 +349,13 @@ rcatfish_search_genus <- function(query, unavailable = FALSE, taxon.history = FA
   if((.Platform$OS.type == "windows") & (grepl(pattern = "\\(OpenSSL", curl::curl_version()$ssl_version) == TRUE)){
     stop("openSSL backend for curl is required for the Windows version of this package, but is not detected as being active. Please see the vignette on how to configure curl with openSSL for this function to work. You can access the vignette with the following: vignette('rcatfish')")
   }
-  sleep.time <- ifelse(length(query)>1, sleep.time, 0) # Set sleep time for queries longer than 1
+  
+  #CHECK SLEEP SETTINGS
+  if(sleep.time < 2){
+    message(paste0("Sleep time specified as ", sleep.time, " but must be greater than 2. Forcing it to 2."))
+    sleep.time <- 2.01#force sleep time to 2 if it is not.
+  }
+  #sleep.time <- ifelse(length(query)>1, sleep.time, 0) # Set sleep time for queries longer than 1
   
   #Make Tables to store results
   tax_sum_columns <- c("Query",	"NominalTaxa",	"Author",	"DescriptionRef", "DescriptionYear", "Status", "CurrentNomenclature", "CurrentAuthority",	"TypeSpecies", "Gender", "TypeBy",	"Family","Subfamily","Notes", "NomenclatureNotes", "AsSubgenus", "ResultCode")
@@ -358,8 +373,10 @@ rcatfish_search_genus <- function(query, unavailable = FALSE, taxon.history = FA
       message(paste0("Now on query ",TaxonIndex, " of ", length(query), " ",query[TaxonIndex]))
     }
     
+    Sys.sleep(sleep.time)#sleep between calls per CofF policy
+    
     local.result  <- catalog_search(query[TaxonIndex], type = "Genus", unavailable, resolve, phrase)
-    ptime_Start <- Sys.time()
+    # ptime_Start <- Sys.time()
     
     if (length(local.result) > 0) {
       current.query.dat <- data.frame(matrix(nrow = length(local.result),ncol = length(tax_sum_columns)),stringsAsFactors = FALSE)#Set up data storage
@@ -450,10 +467,10 @@ rcatfish_search_genus <- function(query, unavailable = FALSE, taxon.history = FA
     } else if (length(local.result) == 0) {
       warning(paste0("No results found for supplied taxon ",query[TaxonIndex]))#Warn users if query is not found
     }
-    ptime_End <- Sys.time()
-    ptime_Total <- ptime_End - ptime_Start
-    sleep.time <- ifelse(ptime_Total < 10, 10-ptime_Total, 0)
-    if (TaxonIndex != length(query)) {Sys.sleep(sleep.time)} #System sleep between calls
+    # ptime_End <- Sys.time()
+    # ptime_Total <- ptime_End - ptime_Start
+    # sleep.time <- ifelse(ptime_Total < 10, 10-ptime_Total, 0)
+    # if (TaxonIndex != length(query)) {Sys.sleep(sleep.time)} #System sleep between calls
   }
   if (taxon.history == TRUE) {
     all.taxon.history.cleaned <- lapply(all.taxon.history, function(x) gsub("amp;", "", x))#kill &

@@ -3,6 +3,10 @@
 #' @description This function is used to access the Eschmeyer's Catalog of Fishes classification of fishes
 #' 
 #' @details This function displays the classification tab of Eschmeyer's Catalog of Fishes. The data are returned in a tabular framework that progresses from most to least inclusive from left to right. The function will return the class, order, suborder, family, subfamily, author, and common name of the family or subfamily.
+#' 
+#' Please use rcatfish responsibly. If you use rcatfish or your own script, send no more than one request every two seconds, and run only one copy of the script at a time. Do not use a VPN, iCloud Private Relay or a rented server (for example Amazon, Google or Microsoft cloud) to reach the Catalog.
+#' They block those addresses as a group and cannot unblock them. If you are blocked, write to the Eschmeyer's Catalog of Fishes team with the address shown on the page that says you are blocked. We, the rcatfish team, are not affiliated with the Catalog of Fishes team, and cannot help unblock you.
+#' 
 #' @return A dataframe with seven columns. From left to right (and most inclusive to least inclusive), the columns represent class, order, suborder, family, subfamily, author, and the common name of the family or subfamily.
 #' @examplesIf interactive()
 #' #Obtain the Eschmeyer's Catalog of Fishes Classification
@@ -15,6 +19,7 @@
 #' @export
 
 rcatfish_classification <- function() {
+  Sys.sleep(2.01)
   url <- "https://www.calacademy.org/scientists/catalog-of-fishes-classification/"
   pagedat <- rvest::read_html(url,encoding = "utf-8") # Read html from page, create xml document object
   lists <- rvest::html_elements(pagedat, 'ul') # Obtain all lists, creates nodesets
@@ -74,6 +79,6 @@ rcatfish_classification <- function() {
     
     results <- rbind.data.frame(results, current.results)
   }
-  
+  Sys.sleep(2.01)
   return(results)
 }

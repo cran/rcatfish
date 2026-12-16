@@ -3,6 +3,10 @@
 #' @description This function is used to access the Eschmeyer's Catalog of Fishes Glossary.
 #' 
 #' @details This function displays the Glossary tab of Eschmeyer's Catalog of Fishes. The glossary contains definitions for various terms that are important to the discussion of taxonomy and are mentioned throughout the database.
+#' 
+#' Please use rcatfish responsibly. Note that sleep time in the function is set to comply with the California Academy of Sciences, who hosts Eschmeyer's Catalog of Fishes server policy to not overload their server. If you use rcatfish or your own script, send no more than one request every two seconds, and run only one copy of the script at a time. Do not use a VPN, iCloud Private Relay or a rented server (for example Amazon, Google or Microsoft cloud) to reach the Catalog.
+#' They block those addresses as a group and cannot unblock them. If you are blocked, write to the Eschmeyer's Catalog of Fishes team with the address shown on the page that says you are blocked. We, the rcatfish team, are not affiliated with the Catalog of Fishes team, and cannot help unblock you.
+#' 
 #' @return A dataframe with three columns. Some terms have sub-terms (e.g. synonym will have definitions for junior, objective, and subjective in addition to defining synonym itself). The first column represents the name of the main term, the second column represents the name of sub-terms, and the final column provides the definition for these terms. 
 #' @examplesIf interactive()
 #' \donttest{
@@ -15,6 +19,7 @@
 #' @export
 
 rcatfish_glossary <- function(){
+  Sys.sleep(2.01)
   url <- "https://www.calacademy.org/scientists/catalog-of-fishes-glossary/"
   page.html <- xml2::read_html(url) # Read in html from lin
   PageFields <- as.character(rvest::html_elements(page.html, '.field-items')[3])
@@ -46,5 +51,6 @@ rcatfish_glossary <- function(){
       GlossaryData <- rbind(GlossaryData, CurrentData)
     }
   }
+  Sys.sleep(2.01)
   return(GlossaryData)
 }

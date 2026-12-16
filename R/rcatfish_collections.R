@@ -4,7 +4,7 @@
 #' @param abbreviation Character vector containing the musuem collection code(s). Default is NULL. 
 #' @param country Character vector of country names to search for. Default is NULL.
 #' @param phrase Logical. Should query be passed as a quoted phrase (e.g. "Museum of Zoology"). Default is FALSE.
-#' @param sleep.time Numeric. Time in seconds to sleep between query calls to the California Academy of Sciences page. This is set by default to 10 seconds, which is in their robots.txt. Adjust at your own risk.
+#' @param sleep.time Numeric. Time in seconds to sleep between query calls to the California Academy of Sciences page. This is set by default to 10 seconds. It must be set to 2 or more than seconds, or you will be banned from the California Academy of Sciences servers.
 #' @param verbose Logical. Should query progress be messaged to the screen? Default is TRUE.
 #' @return Data frame, in which each row is a natural history collection and each column the corresponding collection information (see itemized list below).
 #' \itemize{
@@ -29,6 +29,10 @@
 #' data will not be found (case must match, spelling, etc.). Users wishing to query more than one query
 #' mixed with either a country or abbreviation should note that all parameters must be of equal length, so if searching
 #' two queries both in U.S.A., the country should be supplied twice (see the final example in the examples below).
+#' 
+#' Please use rcatfish responsibly. Note that sleep time in the function is set to comply with the California Academy of Sciences, who hosts Eschmeyer's Catalog of Fishes server policy to not overload their server. If you use rcatfish or your own script, send no more than one request every two seconds, and run only one copy of the script at a time. Do not use a VPN, iCloud Private Relay or a rented server (for example Amazon, Google or Microsoft cloud) to reach the Catalog.
+#' They block those addresses as a group and cannot unblock them. If you are blocked, write to the Eschmeyer's Catalog of Fishes team with the address shown on the page that says you are blocked. We, the rcatfish team, are not affiliated with the Catalog of Fishes team, and cannot help unblock you.
+#' 
 #' @examplesIf interactive()
 #' #Search Museum Code For UMMZ (University of Michigan Museum of Zoology)
 #' my.collections <- rcatfish_collections(abbreviation = "UMMZ", country = NULL, 
@@ -53,11 +57,21 @@ rcatfish_collections <- function(query = NULL, abbreviation = NULL, country = NU
   collections.final<- data.frame(matrix(ncol = 11,nrow = 0))
   colnames(collections.final)<-c("Code","Name","Country","OtherAbbr","OldName","NewName","WebPage","CollectionDB","TypesDB","Remarks","Publications")
   max.length<-max(length(abbreviation), length(country), length(query))
-  sleep.time <- ifelse(max.length>1, sleep.time, 0)#Set sleep time for queries longer than 1
+  
+  #CHECK SLEEP SETTINGS
+  if(sleep.time < 2){
+    message(paste0("Sleep time specified as ", sleep.time, " but must be greater than 2. Forcing it to 2."))
+    sleep.time <- 2.01#force sleep time to 2 if it is not.
+  }
+  
+  rcatfish_user <- Get_User_Agent()
+  
+  
   for(query.index in 1:max.length){
     if (verbose == TRUE) {
       message(paste0("Now on query ",query.index, " of ", max.length))
     }
+    
     url <- ("https://researcharchive.calacademy.org/research/ichthyology/catalog/collections.asp")
     pgsession <- rvest::session(url)#start session
     pgform <- rvest::html_form(pgsession)#get form fields
@@ -66,7 +80,7 @@ rcatfish_collections <- function(query = NULL, abbreviation = NULL, country = NU
     }else{
       vals <- rvest::html_form_set(pgform[[1]],Mus = abbreviation[query.index], Country = country [query.index], Mus_name = ifelse(phrase == TRUE, shQuote(query[query.index], type = "cmd"), query[query.index]))#Add in search values
     }
-    res <- rvest::session_submit(pgsession, vals, submit = "xAction")#Submit search form
+    res <- rvest::session_submit(pgsession, vals, submit = "xAction", httr::user_agent(rcatfish_user))#Submit search form
     result.rv <- xml2::read_html(res)#parse xml
     TableColl <- as.character(rvest::html_elements(result.rv, 'table')[-c(1:5)])#Get database lines
     local.result <- TableColl[!grepl('<p class=\"result\">\r\n</p>\n', TableColl)]#Kill spaces
